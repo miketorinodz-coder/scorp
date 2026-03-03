@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <title>SCORPION - تسجيل الدخول</title>
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Orbitron:wght@700&family=Cinzel:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        :root{
+            /* ✅ RED THEME */
+            --red:#FF0800;
+            --red2:#ff3b33;
+            --w:#fff;
+            --text: rgba(255,255,255,.92);
+            --muted: rgba(255,255,255,.70);
+
+            --overlayA: rgba(0,0,0,.12);
+            --overlayB: rgba(0,0,0,.20);
+
+            --border: rgba(255,8,0,.20);
+            --shadow: rgba(0,0,0,.35);
+
+            --ok:#35d07f;
+            --bad:#ff4d4d;
+
+            --r: 18px;
+        }
+
+        *{ margin:0; padding:0; box-sizing:border-box; font-family: 'Almarai', ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Tahoma,Arial; }
+
+        html,body{
+            width:100%;
+            min-height:100%;
+            overflow-x:hidden;
+            overflow-y:auto;
+            -webkit-text-size-adjust:100%;
+            background:#000;
+        }
+
+        body{
+            min-height:100dvh;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            background:url("https://mafya.icu/apple/IMG/MAFYA.GIF") no-repeat center center/cover;
+            color:var(--w);
+            padding: 12px;
+            padding-top: calc(12px + env(safe-area-inset-top));
+            padding-bottom: calc(12px + env(safe-area-inset-bottom));
+            position:relative;
+        }
+
+        /* Overlay */
+        .overlay{
+            position:fixed; inset:0;
+            background:
+                radial-gradient(900px 520px at 50% 30%, rgba(255,8,0,.14), transparent 60%),
+                radial-gradient(700px 420px at 20% 20%, rgba(255,8,0,.08), transparent 60%),
+                linear-gradient(180deg, var(--overlayA), var(--overlayB));
+            backdrop-filter: blur(1px);
+            z-index:0; pointer-events:none;
+        }
+
+        /* Top bar (Pills) */
+        .top-bar{
+            position:fixed;
+            top: max(10px, env(safe-area-inset-top));
+            left:0; right:0;
+            padding: 0 12px;
+            display:flex;
+            justify-content:space-between;
+            gap:10px;
+            direction:ltr;
+            z-index:5;
+            font-size: 12px;
+        }
+
+        .pill{
+            display:flex;
+            align-items:center;
+            gap:7px;
+            padding: 8px 10px;
+            border-radius: 999px;
+            background: rgba(0,0,0,.18);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(8px);
+            white-space:nowrap;
+            max-width: 48vw;
+            box-shadow: 0 0 16px rgba(255,8,0,.10);
+        }
+
+        .dot{
+            width:9px; height:9px; border-radius:50%;
+            background:var(--red);
+            box-shadow:0 0 14px rgba(255,8,0,.85);
+            animation:pulse 1.2s ease-in-out infinite;
+            flex:0 0 auto;
+        }
+        @keyframes pulse{ 0%,100%{transform:scale(1);opacity:.85} 50%{transform:scale(1.35);opacity:1} }
+
+        .value{
+            color:var(--red);
+            font-weight:900;
+            min-width:38px;
+            text-align:right;
+            direction:ltr;
+            overflow:hidden;
+            text-overflow:ellipsis;
+            text-shadow:0 0 12px rgba(255,8,0,.35);
+        }
+
+        /* Main Card */
+        .card{
+            position:relative;
+            z-index:2;
+            width: min(92vw, 420px);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: rgba(0,0,0,.22);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 18px 55px rgba(0,0,0,.35), 0 0 28px rgba(255,8,0,.08);
+            padding: 16px;
+            margin-top: 56px;
+        }
+
+        .brand{
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            gap:8px;
+            margin-bottom: 12px;
+            text-align:center;
+        }
+
+        .logo{
+            width: 110px;
+            max-width: 38vw;
+            filter: drop-shadow(0 0 18px rgba(255,8,0,.35));
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+        .title{
+            font-weight: 900;
+            letter-spacing: .4px;
+            font-size: 16px;
+            color: rgba(255,255,255,.92);
+            font-family: "Cinzel","Orbitron",sans-serif;
+            text-shadow: 0 0 14px rgba(255,8,0,.18);
+        }
+
+        .error{
+            margin-top: 6px;
+            text-align:center;
+            color: var(--bad);
+            font-weight: 900;
+            font-size: 13px;
+            line-height: 1.65;
+        }
+
+        .form{
+            display:flex;
+            flex-direction:column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .field{
+            display:flex;
+            align-items:center;
+            gap:10px;
+            padding: 10px 10px;
+            border-radius: var(--r);
+            background: rgba(0,0,0,.18);
+            border: 1px solid rgba(255,8,0,.16);
+        }
+
+        .ic{
+            width:40px; height:40px;
+            border-radius: 14px;
+            display:flex; align-items:center; justify-content:center;
+            background: rgba(255,8,0,.12);
+            border: 1px solid rgba(255,8,0,.18);
+            color: var(--red);
+            font-weight: 900;
+            font-size: 12px;
+            flex: 0 0 auto;
+            user-select:none;
+            direction:ltr;
+            font-family:"Orbitron","Cinzel";
+            box-shadow: 0 0 14px rgba(255,8,0,.10);
+        }
+
+        .input{
+            width:100%;
+            background:transparent;
+            border:0;
+            outline:0;
+            color: #fff;
+            font-size: 16px; /* ✅ يمنع iOS zoom */
+            padding: 6px 0;
+            direction:ltr;
+            font-family:"Cinzel","Orbitron",monospace;
+        }
+        .input::placeholder{ color: rgba(255,255,255,.55); }
+
+        .btn{
+            border:0;
+            cursor:pointer;
+            border-radius: var(--r);
+            padding: 12px 14px;
+            font-weight: 900;
+            letter-spacing:.5px;
+            width:100%;
+            font-size: 14px;
+            transition: transform .12s ease, opacity .12s ease, filter .12s ease;
+        }
+        .btn:active{ transform: scale(.99); }
+
+        .btn-primary{
+            color:#111;
+            background: linear-gradient(90deg, var(--red), var(--red2));
+            box-shadow: 0 16px 40px rgba(255,8,0,.16);
+        }
+        .btn-primary:hover{ filter: brightness(1.03); }
+
+        .links{
+            margin-top: 12px;
+            display:flex;
+            flex-direction:column;
+            gap: 9px;
+        }
+
+        .link-btn{
+            text-decoration:none;
+            border-radius: var(--r);
+            padding: 11px 12px;
+            background: rgba(0,0,0,.18);
+            border: 1px solid rgba(255,8,0,.16);
+            color: rgba(255,255,255,.92);
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap: 10px;
+            transition: transform .12s ease, border-color .12s ease, background .12s ease;
+        }
+        .link-btn:hover{
+            border-color: rgba(255,8,0,.28);
+            background: rgba(0,0,0,.22);
+        }
+        .link-btn:active{ transform: scale(.99); }
+
+        .link-name{
+            font-weight: 900;
+            font-size: 13px;
+            white-space:nowrap;
+            overflow:hidden;
+            text-overflow:ellipsis;
+        }
+
+        .chip{
+            font-size: 11px;
+            font-weight: 900;
+            padding: 6px 9px;
+            border-radius: 999px;
+            border: 1px solid rgba(255,8,0,.18);
+            background: rgba(255,8,0,.12);
+            color: var(--red);
+            direction:ltr;
+            flex: 0 0 auto;
+            font-family:"Orbitron","Cinzel";
+            box-shadow: 0 0 14px rgba(255,8,0,.08);
+        }
+
+        /* Toast mini */
+        .toast{
+            position:fixed;
+            left:50%;
+            bottom: max(12px, env(safe-area-inset-bottom));
+            transform:translateX(-50%);
+            z-index:99;
+            width:min(92vw, 420px);
+            border-radius: 16px;
+            padding: 10px 12px;
+            display:none;
+            background: rgba(0,0,0,.45);
+            border: 1px solid rgba(255,8,0,.18);
+            backdrop-filter: blur(10px);
+            align-items:center;
+            justify-content:space-between;
+            gap:10px;
+            box-shadow: 0 16px 45px rgba(0,0,0,.40), 0 0 22px rgba(255,8,0,.10);
+        }
+        .toast.show{ display:flex; }
+        .tmsg{ font-size: 12.5px; color: rgba(255,255,255,.92); }
+        .tstate{ font-weight: 900; direction:ltr; font-family:"Orbitron","Cinzel"; }
+        .t-ok{ color: var(--ok); }
+        .t-bad{ color: var(--bad); }
+
+        @media (max-width: 360px){
+            .pill{ max-width: 46vw; }
+            .card{ padding: 14px; }
+            .link-name{ font-size: 12.5px; }
+        }
+    </style>
+</head>
+
+<body oncontextmenu="return true;">
+<div class="overlay"></div>
+
+
+<!-- Top Bar -->
+<div class="top-bar">
+    <div class="pill">
+        <span class="dot"></span>
+        Users Online:
+        <span id="loginUserCount" class="value">100</span>
+    </div>
+    <div class="pill">
+        version:
+        <span class="value">1.0.0</span>
+    </div>
+</div>
+
+<main class="card" role="main" aria-label="Login Card">
+    <div class="brand">
+        <img class="logo" src="https://i.ibb.co/k2MwV6vh/photo-5794289544260685009-x.jpg" alt="MAFYA Logo">
+        <div class="title">تسجيل الدخول</div>
+    </div>
+
+    
+    <form class="form" method="post" action="" id="loginForm" autocomplete="off">
+        <div class="field">
+            <div class="ic">ID</div>
+            <input class="input" id="loginId" name="userId" type="text" placeholder="Your ID Account ?" required>
+        </div>
+
+        <div class="field">
+            <div class="ic">KEY</div>
+            <input class="input" id="activationCode" name="activationCode" type="password" placeholder="Activation Code ?" required>
+        </div>
+
+        <button class="btn btn-primary" type="submit">تسجيل الدخول</button>
+    </form>
+
+    <div class="links">
+        <a class="link-btn" href="verification.html">
+            <div class="link-name">أخذ كود التفعيل عن طريق الخطوات</div>
+            <div class="chip">GO</div>
+        </a>
+
+        <a class="link-btn" href="https://example.com/video" target="_blank" rel="noopener">
+            <div class="link-name">فيديو الشرح</div>
+            <div class="chip">PLAY</div>
+        </a>
+
+        <a class="link-btn" href="https://example.com/developer" target="_blank" rel="noopener">
+            <div class="link-name">التواصل مع المطوّر</div>
+            <div class="chip">OPEN</div>
+        </a>
+
+        <a class="link-btn" href="https://t.me/YourChannel" target="_blank" rel="noopener">
+            <div class="link-name">قناتنا على التليجرام</div>
+            <div class="chip">OPEN</div>
+        </a>
+    </div>
+</main>
+
+<div class="toast" id="toast">
+    <div class="tmsg" id="toastMsg">...</div>
+    <div class="tstate" id="toastState">•</div>
+</div>
+
+<script>
+/* Users Online */
+let userCount = parseInt(localStorage.getItem('onlineUserCount')) || 100;
+document.getElementById('loginUserCount').innerText = userCount;
+
+setInterval(() => {
+    userCount++;
+    document.getElementById('loginUserCount').innerText = userCount;
+    localStorage.setItem('onlineUserCount', userCount);
+}, 5000);
+
+/* Toast */
+const toast = document.getElementById('toast');
+const toastMsg = document.getElementById('toastMsg');
+const toastState = document.getElementById('toastState');
+
+function showToast(type, msg){
+    toastMsg.textContent = msg;
+    toastState.className = 'tstate ' + (type === 'ok' ? 't-ok' : 't-bad');
+    toastState.textContent = type === 'ok' ? 'OK' : 'ERR';
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3200);
+}
+
+/* AutoFill (نفس منطقك) */
+const pendingID = localStorage.getItem('pendingAutoFillID');
+const pendingCode = localStorage.getItem('pendingAutoFillCode');
+if (pendingID && pendingCode) {
+    document.getElementById('loginId').value = pendingID;
+    document.getElementById('activationCode').value = pendingCode;
+    localStorage.removeItem('pendingAutoFillID');
+    localStorage.removeItem('pendingAutoFillCode');
+    showToast('ok', 'تم ملء البيانات تلقائياً ✅');
+}
+</script>
+
+</body>
+</html>

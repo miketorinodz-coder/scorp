@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>   SCORPION - التحقق</title>
+
+  <!-- OCR -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --red:#FF0800;
+      --red2:#ff3b33;
+
+      --w:#fff;
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.72);
+
+      /* Overlay خفيف */
+      --overlayA: rgba(0,0,0,.02);
+      --overlayB: rgba(0,0,0,.10);
+
+      --card: rgba(0,0,0,.14);
+      --border: rgba(255,8,0,.20);
+      --shadow: rgba(0,0,0,.45);
+
+      --ok:#35d07f;
+      --bad:#ff4d4d;
+
+      --r: 16px;
+      --safeTop: env(safe-area-inset-top);
+      --safeBot: env(safe-area-inset-bottom);
+
+      /* ✅ ارتفاع تقريبي للتوب بار */
+      --topBarSpace: 58px;
+    }
+
+    *{
+      margin:0; padding:0; box-sizing:border-box;
+      font-family:'Almarai', system-ui, -apple-system, Segoe UI, Roboto, Tahoma, Arial;
+    }
+
+    /* ✅ السكرول في الصفحة */
+    html, body{
+      width:100%;
+      min-height:100%;
+      overflow-x:hidden;
+      overflow-y:auto;
+      background:#000;
+      -webkit-text-size-adjust:100%;
+    }
+
+    body{
+      position:relative;
+      min-height:100dvh;
+      background:url("https://mafya.icu/apple/IMG/MAFYA.GIF") no-repeat center center/cover;
+      background-attachment: fixed;
+      color:var(--w);
+      padding-bottom: calc(10px + var(--safeBot));
+    }
+
+    .overlay{
+      position:fixed; inset:0;
+      background:
+        radial-gradient(900px 520px at 50% 30%, rgba(255,8,0,.06), transparent 62%),
+        linear-gradient(180deg, var(--overlayA), var(--overlayB));
+      backdrop-filter: blur(.5px);
+      z-index:0;
+      pointer-events:none;
+    }
+
+    /* ✅ يبدأ تحت التوب بار */
+    .screen{
+      position:relative;
+      z-index:2;
+      width:100%;
+      min-height:100dvh;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      padding: 10px;
+      padding-top: calc(var(--topBarSpace) + var(--safeTop));
+    }
+
+    /* TOP BAR */
+    .top-bar{
+      position:fixed;
+      top: max(8px, var(--safeTop));
+      left:0; right:0;
+      z-index:10;
+      padding: 0 10px;
+      display:flex;
+      justify-content:space-between;
+      gap:8px;
+      direction:ltr;
+      font-size: 11.5px;
+    }
+
+    .pill{
+      display:flex;
+      align-items:center;
+      gap:7px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(0,0,0,.06);
+      border: 1px solid rgba(255,8,0,.18);
+      backdrop-filter: blur(6px);
+      white-space:nowrap;
+    }
+
+    .dot{
+      width:8px; height:8px; border-radius:50%;
+      background:var(--red);
+      box-shadow:0 0 10px rgba(255,8,0,.65);
+      animation:pulse 1.2s ease-in-out infinite;
+    }
+    @keyframes pulse{ 0%,100%{transform:scale(1);opacity:.85} 50%{transform:scale(1.25);opacity:1} }
+
+    .value{
+      color:var(--red);
+      font-weight:900;
+      min-width:34px;
+      text-align:right;
+      direction:ltr;
+    }
+
+    /* MAIN CARD */
+    .card{
+      width: min(92vw, 520px);
+      border-radius: 18px;
+      border: 2px solid rgba(255,8,0,.22);
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 16px 45px var(--shadow);
+      padding: 14px;
+      overflow: visible; /* ✅ مفيش scroll جوه */
+    }
+
+    .brand{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:8px;
+      margin-bottom: 10px;
+    }
+
+    .logo{
+      width: 110px;
+      max-width: 38vw;
+      border-radius: 0;
+      border: 0;
+      box-shadow: none;
+      filter: drop-shadow(0 0 16px rgba(255,8,0,.35));
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+
+    .title{
+      font-weight: 900;
+      letter-spacing: .3px;
+      font-size: 15px;
+      color: var(--text);
+      text-align:center;
+    }
+
+    .workon{
+      margin-top: 8px;
+      border-radius: var(--r);
+      background: rgba(0,0,0,.08);
+      border: 1px solid rgba(255,8,0,.18);
+      padding: 10px 10px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      direction:ltr;
+    }
+
+    .wo-left{
+      display:flex;
+      align-items:center;
+      gap:9px;
+      min-width:0;
+      flex:1;
+      flex-wrap:wrap;
+    }
+
+    .plat-mini{
+      width:24px; height:24px;
+      border-radius:8px;
+      object-fit:contain;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,8,0,.18);
+      padding: 2px;
+      flex:0 0 auto;
+    }
+
+    .promo-code{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-weight: 900;
+      color: var(--w);
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,8,0,.28);
+      background: rgba(255,8,0,.14);
+      direction:ltr;
+      font-size: 12px;
+    }
+
+    .copy-btn{
+      border: 1px solid rgba(255,8,0,.26);
+      cursor:pointer;
+      border-radius: 12px;
+      padding: 9px 10px;
+      background: rgba(255,8,0,.10);
+      color: var(--text);
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-weight: 900;
+      font-size: 12px;
+      white-space:nowrap;
+      flex:0 0 auto;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    }
+    .copy-btn:active{ transform: scale(.99); }
+    .copy-btn:hover{ border-color: rgba(255,8,0,.40); background: rgba(255,8,0,.14); }
+
+    .copy-ic{
+      width:18px; height:18px;
+      border-radius: 6px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      background: rgba(255,8,0,.14);
+      border: 1px solid rgba(255,8,0,.22);
+      color: var(--w);
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .note{
+      margin-top: 9px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+      text-align:center;
+    }
+
+    .steps{
+      margin-top: 9px;
+      border-radius: var(--r);
+      background: rgba(0,0,0,.08);
+      border: 1px solid rgba(255,8,0,.18);
+      padding: 11px;
+    }
+
+    .steps h3{
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--text);
+      margin-bottom: 7px;
+    }
+
+    .steps ol{
+      margin:0;
+      padding-right: 18px;
+      color: var(--text);
+      font-size: 12.4px;
+      line-height: 1.9;
+    }
+    .steps b{ color: var(--red); }
+
+    .field{
+      margin-top: 9px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding: 10px 10px;
+      border-radius: var(--r);
+      background: rgba(0,0,0,.08);
+      border: 1px solid rgba(255,8,0,.18);
+    }
+
+    .ic{
+      width:38px; height:38px;
+      border-radius: 14px;
+      display:flex; align-items:center; justify-content:center;
+      background: rgba(255,8,0,.14);
+      border: 1px solid rgba(255,8,0,.22);
+      color: var(--w);
+      font-weight: 900;
+      font-size: 12px;
+      flex: 0 0 auto;
+      user-select:none;
+      direction:ltr;
+    }
+
+    .input{
+      width:100%;
+      background:transparent;
+      border:0;
+      outline:0;
+      color: var(--w);
+      font-size: 13.5px;
+      padding: 6px 0;
+      direction:ltr;
+    }
+    .input::placeholder{ color: rgba(255,255,255,.55); }
+
+    .uploads{
+      margin-top: 9px;
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 420px){
+      .uploads{ grid-template-columns: 1fr; }
+    }
+
+    .up{
+      border-radius: var(--r);
+      background: rgba(0,0,0,.08);
+      border: 1px solid rgba(255,8,0,.18);
+      padding: 10px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    .up label{
+      font-weight: 900;
+      font-size: 12.2px;
+      color: var(--text);
+    }
+
+    .upload-box{
+      width:100%;
+      height:140px;
+      border:2px dashed rgba(255,8,0,.50);
+      border-radius: 14px;
+      background: rgba(0,0,0,.06);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color: rgba(255,255,255,.55);
+      cursor:pointer;
+      overflow:hidden;
+      position:relative;
+      transition: .15s ease;
+      user-select:none;
+    }
+    .upload-box:hover{
+      transform: scale(1.01);
+      box-shadow: 0 0 18px rgba(255,8,0,.14);
+      border-color: rgba(255,255,255,.35);
+    }
+    .upload-box.has-img{
+      border-style: solid;
+      border-color: rgba(255,8,0,.55);
+    }
+    .upload-box small{
+      position:absolute;
+      bottom:8px; left:8px;
+      background: rgba(0,0,0,.26);
+      border: 1px solid rgba(255,8,0,.18);
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      color: var(--text);
+      direction:ltr;
+    }
+
+    input[type="file"]{ display:none; }
+
+    .btn{
+      margin-top: 10px;
+      border:0;
+      cursor:pointer;
+      border-radius: var(--r);
+      padding: 12px 14px;
+      font-weight: 900;
+      letter-spacing:.4px;
+      width:100%;
+      font-size: 13.5px;
+      transition: transform .12s ease, opacity .12s ease;
+    }
+    .btn:active{ transform: scale(.99); }
+    .btn[disabled]{ opacity:.6; cursor:not-allowed; }
+
+    .btn-primary{
+      color:#111;
+      background: linear-gradient(90deg, var(--red), var(--red2));
+      box-shadow: 0 16px 40px rgba(255,8,0,.14);
+    }
+
+    .loading{
+      position:fixed; inset:0;
+      z-index:100;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      background: rgba(0,0,0,.40);
+      backdrop-filter: blur(8px);
+      padding: 16px;
+    }
+    .loading.show{ display:flex; }
+
+    .loadbox{
+      width:min(92vw, 340px);
+      border-radius: 16px;
+      padding: 14px;
+      background: rgba(0,0,0,.38);
+      border: 1px solid rgba(255,8,0,.18);
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .spinner{
+      width:20px; height:20px;
+      border-radius:999px;
+      border:3px solid rgba(255,255,255,.18);
+      border-top-color: var(--red);
+      animation: spin 1s linear infinite;
+      flex:0 0 auto;
+    }
+    @keyframes spin{ to{ transform:rotate(360deg);} }
+
+    .loadtxt{
+      font-weight: 900;
+      font-size: 12.5px;
+      color: var(--text);
+      white-space:nowrap;
+    }
+
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      transform:translateX(-50%);
+      z-index:120;
+      width:min(92vw, 520px);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display:none;
+      background: rgba(0,0,0,.38);
+      border: 1px solid rgba(255,8,0,.18);
+      backdrop-filter: blur(10px);
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .toast.show{ display:flex; }
+    .tmsg{ font-size: 12.3px; color: var(--text); }
+    .tstate{ font-weight: 900; direction:ltr; }
+    .t-ok{ color: #35d07f; }
+    .t-bad{ color: #ff4d4d; }
+
+    .modal{
+      position:fixed;
+      inset:0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:200;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(8px);
+      padding: 14px;
+    }
+    .modal.show{ display:flex; }
+
+    .modal-box{
+      width: min(92vw, 420px);
+      border-radius: 18px;
+      background: rgba(0,0,0,.50);
+      border: 1px solid rgba(255,8,0,.22);
+      box-shadow: 0 20px 60px rgba(0,0,0,.55);
+      padding: 14px;
+      text-align:center;
+    }
+
+    .modal-title{
+      font-weight: 900;
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .modal-code{
+      display:inline-block;
+      margin-top: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-weight: 900;
+      color: var(--w);
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,8,0,.24);
+      background: rgba(255,8,0,.14);
+      direction:ltr;
+      letter-spacing: 1px;
+      font-size: 13.5px;
+      word-break: break-word;
+    }
+
+    .modal-sub{
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .modal-actions{
+      margin-top: 12px;
+      display:flex;
+      gap:10px;
+      justify-content:center;
+      flex-wrap:wrap;
+    }
+
+    .btn-mini{
+      border:0;
+      cursor:pointer;
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-weight: 900;
+      font-size: 13px;
+      min-width: 170px;
+      transition: transform .12s ease, opacity .12s ease;
+    }
+    .btn-mini:active{ transform: scale(.99); }
+
+    .btn-go{
+      color:#111;
+      background: linear-gradient(90deg, var(--red), var(--red2));
+    }
+    .btn-close{
+      background: rgba(0,0,0,.16);
+      border: 1px solid rgba(255,8,0,.18);
+      color: var(--text);
+      min-width: 120px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="overlay"></div>
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="pill">
+      <span class="dot"></span>
+      Users Online:
+      <span id="usersCount" class="value">0</span>
+    </div>
+    <div class="pill">
+      version:
+      <span class="value">VIP</span>
+    </div>
+  </div>
+
+  <div class="screen">
+    <main class="card" role="main">
+      <div class="brand">
+        <img class="logo" src="https://i.ibb.co/k2MwV6vh/photo-5794289544260685009-x.jpg" alt="MAFYA Logo">
+        <div class="title">التحقق وأخذ كود مجاني</div>
+      </div>
+
+      <div class="workon">
+        <div class="wo-left">
+          <span style="font-weight:900; font-size:12.5px; color:var(--text);">work on</span>
+          <img id="platformLogo" class="plat-mini" src="https://mafya.icu/IMG/platform/1XBET.JPG" alt="1XBET">
+          <span style="font-weight:900; font-size:12.5px; color:var(--text);">with PROMOCODE :</span>
+          <span id="promoCode" class="promo-code">scorpiondz</span>
+        </div>
+
+        <button class="copy-btn" id="copyBtn" type="button" title="Copy" data-register-url="https://reffpa.com/L?tag=d_4400094m_97c_&amp;site=4400094&amp;ad=97&amp;r=registration">
+          <span class="copy-ic">⧉</span>
+          نسخ
+        </button>
+      </div>
+
+      <div class="note">اتبع هذه الخطوات جيدًا لكي يعمل معك الاسكريبت بدون مشاكل</div>
+
+      <div class="steps">
+        <h3>الخطوات</h3>
+        <ol>
+          <li>هتفتح حساب جديد علي منصة <b id="platformNameInSteps">1XBET</b></li>
+          <li>هتعمل حساب بالبروموكود <b id="promoInSteps"></b></li>
+          <li>هتعمل إيداع بـ <b>2500da</b> ولا يقل عن <b>2500da</b></li>
+          <li>هتاخد اسكرين الإيداع + اسكرين البروموكود، وترفعهم هنا للتأكد</li>
+        </ol>
+      </div>
+
+      <div class="field">
+        <div class="ic">ID</div>
+        <input class="input" id="userId" type="text" placeholder="Your ID Account ?" autocomplete="off" />
+      </div>
+
+      <div class="uploads">
+        <div class="up">
+          <label>اسكرين الإيداع</label>
+          <div class="upload-box" id="depositBox" role="button" tabindex="0">
+            انقر لرفع الصورة
+            <small>Deposit</small>
+          </div>
+          <input id="depositShot" type="file" accept="image/*" />
+        </div>
+
+        <div class="up">
+          <label>اسكرين البروموكود</label>
+          <div class="upload-box" id="promoBox" role="button" tabindex="0">
+            انقر لرفع الصورة
+            <small>Promo</small>
+          </div>
+          <input id="promoShot" type="file" accept="image/*" />
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="verifyBtn" type="button">بدء التحقق</button>
+    </main>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" id="loading">
+    <div class="loadbox">
+      <div class="spinner"></div>
+      <div class="loadtxt">جاري التحقق...</div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">
+    <div class="tmsg" id="toastMsg">...</div>
+    <div class="tstate" id="toastState">•</div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="resultModal" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-title">✅ تم التحقق بنجاح</div>
+      <div class="modal-sub">كود التفعيل هو</div>
+      <div class="modal-code" id="modalCode">-----</div>
+
+      <div class="modal-actions">
+        <button class="btn-mini btn-go" id="goLoginBtn" type="button">الذهاب لتسجيل الدخول</button>
+        <button class="btn-mini btn-close" id="closeModalBtn" type="button">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================
+       Users Online (✅ يقرأ من صفحة الـ Login)
+       - Login بيكتب: onlineUserCount
+    ========================= */
+    const usersCountEl = document.getElementById('usersCount');
+
+    let userCount = parseInt(localStorage.getItem('onlineUserCount'), 10);
+    if (!Number.isFinite(userCount) || userCount < 100) userCount = 100;
+
+    usersCountEl.textContent = userCount;
+
+    setInterval(() => {
+      userCount += 1;
+      usersCountEl.textContent = userCount;
+
+      // ✅ نفس مفتاح صفحة اللوجين
+      localStorage.setItem('onlineUserCount', String(userCount));
+
+      // (اختياري) توافق مع صفحات قديمة
+      localStorage.setItem('usersOnline_last', String(userCount));
+    }, 5000);
+
+    /* =========================
+       Platform (من PHP)
+    ========================= */
+    const platformName = "1XBET";
+    const platformLogo = "https:\/\/mafya.icu\/IMG\/platform\/1XBET.JPG";
+    const promoCode = "";
+    const platformKey = "1Xbet";
+
+    /* =========================
+       Toast
+    ========================= */
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toastMsg');
+    const toastState = document.getElementById('toastState');
+
+    function showToast(type, msg){
+      toastMsg.textContent = msg;
+      toastState.className = 'tstate ' + (type === 'ok' ? 't-ok' : 't-bad');
+      toastState.textContent = type === 'ok' ? 'OK' : 'ERR';
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    /* =========================
+       Copy Promo
+    ========================= */
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      try{
+        await navigator.clipboard.writeText(String(promoCode));
+        showToast('ok', 'تم نسخ البروموكود ✅');
+      }catch(e){
+        const ta = document.createElement('textarea');
+        ta.value = String(promoCode);
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('ok', 'تم نسخ البروموكود ✅');
+      }
+    });
+
+    /* =========================
+       Upload preview boxes
+    ========================= */
+    const depositBox = document.getElementById('depositBox');
+    const promoBox   = document.getElementById('promoBox');
+    const depositInp = document.getElementById('depositShot');
+    const promoInp   = document.getElementById('promoShot');
+
+    function clickInput(inp){ inp.click(); }
+
+    depositBox.addEventListener('click', () => clickInput(depositInp));
+    promoBox.addEventListener('click', () => clickInput(promoInp));
+
+    depositBox.addEventListener('keydown', (e) => { if(e.key==='Enter' || e.key===' ') clickInput(depositInp); });
+    promoBox.addEventListener('keydown', (e) => { if(e.key==='Enter' || e.key===' ') clickInput(promoInp); });
+
+    function setPreview(file, box){
+      if (!file || !file.type.match(/^image\//)) {
+        showToast('bad', 'ارفع صورة صحيحة');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        box.style.backgroundImage = `url(${ev.target.result})`;
+        box.style.backgroundSize = 'cover';
+        box.style.backgroundPosition = 'center';
+        box.textContent = '';
+        box.classList.add('has-img');
+
+        const sm = document.createElement('small');
+        sm.textContent = box === depositBox ? 'Deposit' : 'Promo';
+        box.appendChild(sm);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    depositInp.addEventListener('change', (e) => setPreview(e.target.files?.[0], depositBox));
+    promoInp.addEventListener('change', (e) => setPreview(e.target.files?.[0], promoBox));
+
+    /* =========================
+       Modal controls
+    ========================= */
+    const modal = document.getElementById('resultModal');
+    const modalCode = document.getElementById('modalCode');
+
+    function openModal(){
+      modal.classList.add('show');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+    function closeModal(){
+      modal.classList.remove('show');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+
+    /* =========================================================
+       OCR HELPERS
+    ========================================================= */
+    function normalizeOCRText(raw) {
+      if (!raw) return '';
+      return String(raw)
+        .toLowerCase()
+        .replace(/\s+/g,'')
+        .replace(/l/g,'1')
+        .replace(/i/g,'1')
+        .replace(/!/g,'1')
+        .replace(/o/g,'0')
+        .replace(/[^a-z0-9]/g,'');
+    }
+
+    async function preprocessForOCR(file) {
+      const imgURL = URL.createObjectURL(file);
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = imgURL;
+      });
+
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+      const sx = Math.floor(img.width * 0.35);
+      const sy = Math.floor(img.height * 0.20);
+      const sw = Math.floor(img.width * 0.65);
+      const sh = Math.floor(img.height * 0.55);
+
+      const outW = 1100;
+      const scale = outW / sw;
+      const outH = Math.floor(sh * scale);
+
+      canvas.width = outW;
+      canvas.height = outH;
+
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+
+      const imageData = ctx.getImageData(0, 0, outW, outH);
+      const data = imageData.data;
+
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i], g = data[i+1], b = data[i+2];
+        const gray = (r * 0.299 + g * 0.587 + b * 0.114);
+        const v = gray > 175 ? 255 : 0;
+        data[i] = data[i+1] = data[i+2] = v;
+        data[i+3] = 255;
+      }
+      ctx.putImageData(imageData, 0, 0);
+
+      URL.revokeObjectURL(imgURL);
+      return canvas;
+    }
+
+    let ocrWorker = null;
+    async function readPromoFromImage(file) {
+      if (!ocrWorker) {
+        ocrWorker = await Tesseract.createWorker('eng');
+        await ocrWorker.setParameters({
+          tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
+        });
+      }
+      const canvas = await preprocessForOCR(file);
+      const { data } = await ocrWorker.recognize(canvas);
+      return data?.text || '';
+    }
+
+    function isPromoPresent(ocrText, target) {
+      const clean = normalizeOCRText(ocrText);
+      const want  = normalizeOCRText(target);
+
+      if (!clean || !want) return false;
+      if (clean.includes(want)) return true;
+
+      const n = want.length;
+      for (let i = 0; i <= clean.length - n; i++) {
+        const chunk = clean.slice(i, i + n);
+        let diff = 0;
+        for (let k = 0; k < n; k++) {
+          if (chunk[k] !== want[k]) diff++;
+          if (diff > 1) break;
+        }
+        if (diff <= 1) return true;
+      }
+      return false;
+    }
+
+    /* =========================
+       Verify Flow (OCR + ajax.php)
+    ========================= */
+    const verifyBtn = document.getElementById('verifyBtn');
+    const loading = document.getElementById('loading');
+    let verifying = false;
+
+    verifyBtn.addEventListener('click', async () => {
+      if (verifying) return;
+
+      const userId = document.getElementById('userId').value.trim();
+      const dep = depositInp.files?.[0];
+      const pro = promoInp.files?.[0];
+
+      if (!userId || userId.length < 3){
+        showToast('bad', 'من فضلك اكتب ID صحيح');
+        return;
+      }
+      if (!dep || !pro){
+        showToast('bad', 'ارفع الاسكرينين المطلوبين');
+        return;
+      }
+
+      verifying = true;
+      verifyBtn.disabled = true;
+      loading.classList.add('show');
+
+      try{
+        const ocrText = await readPromoFromImage(pro);
+        const expectedPromo = String(promoCode || '');
+
+        const ok = isPromoPresent(ocrText, expectedPromo);
+        if (!ok) {
+          loading.classList.remove('show');
+          showToast('bad', 'فشل التحقق: البروموكود غير موجود في الاسكرين ❌');
+          verifying = false;
+          verifyBtn.disabled = false;
+          return;
+        }
+
+        const response = await fetch('ajax.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+          body: JSON.stringify({ action: 'generate_user_code', userId: userId })
+        });
+
+        const genData = await response.json();
+        loading.classList.remove('show');
+
+        if (!genData.success){
+          showToast('bad', genData.message || 'فشل إنشاء الكود');
+          verifying = false;
+          verifyBtn.disabled = false;
+          return;
+        }
+
+        const activationCode = String(genData.activationCode || genData.code || '');
+
+        localStorage.setItem('pendingAutoFillID', userId);
+        localStorage.setItem('pendingAutoFillCode', activationCode);
+
+        localStorage.setItem('selected_platform', JSON.stringify({
+          name: platformName,
+          image: platformLogo,
+          promo_code: promoCode,
+          platform_key: platformKey
+        }));
+
+        modalCode.textContent = activationCode || '---';
+        openModal();
+
+      } catch(err){
+        console.error(err);
+        loading.classList.remove('show');
+        showToast('bad', 'فشل قراءة الصورة أو الاتصال بالخادم');
+      } finally {
+        verifying = false;
+        verifyBtn.disabled = false;
+      }
+    });
+
+    document.getElementById('goLoginBtn').addEventListener('click', () => {
+      window.location.href = 'login.html?platform=' + encodeURIComponent(platformKey);
+    });
+  </script>
+</body>
+</html>

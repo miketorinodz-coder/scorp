@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <title>SCORPION - مرحباً</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Orbitron:wght@700&family=Cinzel:wght@400;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --accent-red: #FF0800;
+            --text: #fff;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background: #000;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Almarai', sans-serif;
+            background-image: url('https://mafya.icu/apple/IMG/MAFYA.GIF');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            color: var(--text);
+        }
+
+        .screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            height: 100dvh;
+            position: fixed;
+            inset: 0;
+            padding: 12px;
+            box-sizing: border-box;
+        }
+
+        .top-boxes-container {
+            position: absolute;
+            top: calc(12px + env(safe-area-inset-top));
+            left: 12px;
+            right: 12px;
+            display: flex;
+            justify-content: space-between;
+            font-family: "Cinzel", "Orbitron", monospace;
+            z-index: 999;
+            gap: 10px;
+        }
+
+        .version-box, .login-online-box {
+            padding: 6px 12px;
+            background: rgba(0,0,0,0.15);
+            border-radius: 12px;
+            border: 1px solid var(--accent-red);
+            box-shadow: 0 0 12px rgba(255, 8, 0, 0.6);
+            color: var(--text);
+            font-size: 11px;
+            white-space: nowrap;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            user-select: none;
+        }
+
+        /* ✅ نفس ترتيب صفحة الكنترول */
+        .login-online-box{
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            direction: ltr; /* مهم */
+        }
+
+        /* ✅ النقطة النابضة */
+        .dot{
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--accent-red);
+            box-shadow: 0 0 14px rgba(255,8,0,.85);
+            animation: pulseDot 1.2s ease-in-out infinite;
+            flex: 0 0 auto;
+        }
+
+        @keyframes pulseDot{
+            0%,100%{ transform: scale(1); opacity: .85; }
+            50%{ transform: scale(1.35); opacity: 1; }
+        }
+
+        .online-count {
+            color: var(--accent-red);
+            text-shadow: 0 0 8px rgba(255, 8, 0, 0.6);
+            font-weight: 800;
+        }
+
+        .version-box span {
+            color: var(--accent-red);
+            text-shadow: 0 0 8px rgba(255, 8, 0, 0.6);
+            font-weight: 800;
+        }
+
+        .splash-logo-container {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: splash-logo-fade 3s infinite;
+        }
+
+        .splash-logo-container img {
+            width: min(180px, 45vw);
+            filter: drop-shadow(0 0 25px rgba(255, 8, 0, 0.6));
+        }
+
+        @keyframes splash-logo-fade {
+            0%, 100% { opacity: 0.2; transform: scale(0.98); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        .loading-bar-container {
+            position: absolute;
+            bottom: calc(8% + env(safe-area-inset-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 320px;
+            height: 14px;
+            background: rgba(255, 8, 0, 0.15);
+            border-radius: 999px;
+            border: 1px solid var(--accent-red);
+            box-shadow: 0 0 20px rgba(255, 8, 0, 0.6);
+            overflow: hidden;
+            padding: 2px;
+        }
+
+        .loading-bar-progress {
+            width: 0%;
+            height: 100%;
+            background: var(--accent-red);
+            border-radius: 999px;
+            transition: width 100ms linear;
+        }
+
+        .percentage-counter {
+            position: absolute;
+            bottom: calc(10% + env(safe-area-inset-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: "Cinzel", "Orbitron", monospace;
+            font-size: 13px;
+            text-shadow: 0 0 8px rgba(255, 8, 0, 0.6);
+        }
+    </style>
+</head>
+
+<body>
+<div id="splash-screen" class="screen">
+    <div class="top-boxes-container">
+        <div class="version-box">
+            Version <span>1.0.0</span>
+        </div>
+
+        <!-- ✅ نفس شكل الكنترول -->
+        <div class="login-online-box">
+            <span class="dot"></span>
+            <span>Users Online:</span>
+            <span id="splashUserCount" class="online-count">100</span>
+        </div>
+    </div>
+
+    <div class="splash-logo-container">
+        <img src="https://i.ibb.co/k2MwV6vh/photo-5794289544260685009-x.jpg" alt="MAFYA Logo">
+    </div>
+
+    <div class="loading-bar-container">
+        <div id="loadingBarProgress" class="loading-bar-progress"></div>
+    </div>
+
+    <div id="percentageCounter" class="percentage-counter">0%</div>
+</div>
+
+<script>
+/* Loading 10s */
+let counter = 0;
+const totalTime = 10000;
+const stepTime  = 100;
+const step      = 100 / (totalTime / stepTime);
+
+const loadingInterval = setInterval(() => {
+    counter += step;
+
+    if (counter >= 100) {
+        counter = 100;
+        clearInterval(loadingInterval);
+        window.location.href = 'platforms.html';
+    }
+
+    document.getElementById('percentageCounter').innerText = Math.floor(counter) + '%';
+    document.getElementById('loadingBarProgress').style.width = counter + '%';
+}, stepTime);
+
+/* Users Online */
+const onlineEl   = document.getElementById('splashUserCount');
+const storageKey = 'onlineUserCount';
+
+let userCount = 100;
+onlineEl.innerText = userCount;
+
+const onlineTimer = setInterval(() => {
+    userCount++;
+    onlineEl.innerText = userCount;
+    localStorage.setItem(storageKey, String(userCount));
+}, 5000);
+
+window.addEventListener('beforeunload', () => {
+    localStorage.setItem(storageKey, String(userCount));
+    clearInterval(onlineTimer);
+    clearInterval(loadingInterval);
+});
+</script>
+
+</body>
+</html>
